@@ -162,12 +162,16 @@ def project_zip(p, store):
         names = z.namelist()
         if len(names) != len(set(names)):
             raise ValueError("项目附件有重名路径，请检查结果文件清单。")
-        files = {}
-        for name in names:
-            with z.open(name) as stream:
+    files = {}
+    buf.seek(0)
+    with zipfile.ZipFile(buf) as archive:
+        for name in archive.namelist():
+            with archive.open(name) as stream:
                 files[name] = checksum(stream)
-        manifest = {"schema": 1, "questions": {q: item["fingerprint"] for q, item in snapshots.items()}, "files": files}
-        z.writestr(MANIFEST_NAME, json.dumps(manifest, ensure_ascii=False, indent=2))
+    manifest = {"schema": 1, "questions": {q: item["fingerprint"] for q, item in snapshots.items()}, "files": files}
+    buf.seek(0)
+    with zipfile.ZipFile(buf, "a", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(MANIFEST_NAME, json.dumps(manifest, ensure_ascii=False, indent=2))
     return buf.getvalue()
 
 
