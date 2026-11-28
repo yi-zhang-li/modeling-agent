@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="light" name="color-scheme"/>
+<title>建模工作台 v0.12 · 从题目到证据</title>
+<link href="/style.css" rel="stylesheet"/>
+<script defer="" src="/app.js"></script>
+</head>
+<body>
+<aside class="rail">
+<div class="brand"><span class="mark">∑</span><div><b>建模工作台</b><small>MODELING AGENT</small></div></div>
+<label class="rail-project">打开项目<select id="projects"><option value="">选择已有项目</option></select></label><nav aria-label="工作区">
+<a data-route="workbench" href="/workbench">解题工作台</a>
+<a data-route="questions" href="/questions">逐问选型与交接</a>
+<a data-route="models" href="/models">模型连接</a>
+<details id="advanced-nav">
+<summary>高级工作区</summary>
+<a data-route="projects" href="/projects">项目管理</a>
+<a data-route="materials" href="/materials">材料与数据检查</a>
+<a data-route="modeling" href="/modeling">分步建模</a>
+<a data-route="experiments" href="/experiments">实验与代码</a>
+<a data-route="paper" href="/paper">论文工作室</a>
+<a data-route="knowledge" href="/knowledge">知识与文献</a>
+<a data-route="review" href="/review">质量检查</a>
+<a data-route="settings" href="/settings">AI 使用记录</a>
+</details></nav>
+<footer><span class="dot"></span> 本机工作区 <span class="rail-version">v0.12</span></footer>
+</aside>
+<main>
+<header class="hero">
+<div><p class="kicker" id="page-kicker">WORKBENCH / 数学建模</p><h1 id="page-title">从解题思路到论文证据</h1><p id="page-subtitle">在一个项目里拆题、选路线、安排实验、核验结果并组织论文。</p></div>
+<div class="actions"><a class="button secondary" hidden="" id="paper-download">导出正文 ↓</a><a class="button secondary" hidden="" id="download">导出项目包 ↓</a></div>
+</header>
+<div aria-live="polite" class="notice" hidden="" id="notice" role="status"></div>
+
+<div class="project-bar" hidden="" id="project-bar"><div><p class="eyebrow">CURRENT PROJECT</p><h2 id="current-project"></h2></div><div id="project-tags"></div></div><div aria-live="polite" class="stack" id="jobs"></div><div id="workspace"><div class="page-view" data-page="workbench" hidden id="view-workbench">
+  <section class="panel quick-input">
+    <div class="section-head">
+      <h2>题目和数据</h2>
+      <a class="button quiet" href="/projects">新建或切换项目</a>
+    </div>
+    <div class="grid two">
+      <label class="dropzone" data-drop-kind="problem">
+        <strong>上传题目</strong><span>PDF、Word、文本、图片或 ZIP</span>
+        <input id="home-problem" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.zip" multiple>
+      </label>
+      <label class="dropzone" data-drop-kind="data">
+        <strong>上传数据</strong><span>Excel、CSV、TSV、JSON 或 ZIP</span>
+        <input id="home-data" type="file" accept=".xlsx,.csv,.tsv,.json,.zip" multiple>
+      </label>
+    </div>
+    <div id="home-files" class="stack"></div>
+    <label>题目文字或团队要求
+      <textarea id="home-notes" rows="4" maxlength="30000" placeholder="可直接粘贴题目。也可补充必须使用或禁用的方法、配对键、每问交付要求。"></textarea>
+    </label>
+    <details class="quick-connection" id="home-connection">
+      <summary>连接 AI · <span id="home-provider">待配置</span></summary>
+      <form id="home-connect-form">
+        <label>DeepSeek API Key<input id="home-key" type="password" autocomplete="off" placeholder="已有环境变量配置时可留空"></label>
+        <div class="actions"><button type="submit">验证 DeepSeek</button><a href="/models">其他模型和参数</a></div>
+        <p class="hint">使用 deepseek-flash。密钥只用于当前页面会话。</p>
+      </form>
+    </details>
+    <div class="actions quick-actions">
+      <button type="button" id="home-analyze">只分析题目</button>
+      <a class="button secondary" href="/questions" id="home-question-link" hidden>进入逐问选型</a>
+      <span class="hint" id="home-ready"></span>
+    </div>
+  </section>
+  <div id="home-output" class="stack"></div>
+  <details class="panel" id="home-results-panel" hidden>
+    <summary>上传、核验实验结果</summary>
+    <div id="home-results"></div>
+    <button type="button" id="home-update-writing" hidden>用已核验结果更新论文写法</button>
+  </details>
+</div>
+<div class="page-view" data-page="questions" hidden id="view-questions">
+  <section class="panel" id="question-workspace">
+    <div class="section-head">
+      <h2>当前题问</h2>
+      <a class="button quiet" href="/workbench">返回整题分析</a>
+    </div>
+    <div id="question-content"></div>
+  </section>
+</div>
+<div class="page-view" data-page="projects" hidden="" id="view-projects"><section class="intro-card"><div><p class="eyebrow">YOUR MODELING SPACE</p><h2>把题目交给团队工作台</h2><p>题目、数据、模型、实验与论文，沿着同一条证据链协作。</p><label class="button file-label">上传题目开始<input accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.zip" id="quick-upload" multiple="" type="file"/></label><small>没有项目时会自动创建训练项目；不会自动调用付费模型。</small></div><div aria-hidden="true" class="intro-symbol">∑<small>IDEA → MODEL → EVIDENCE</small></div></section><article class="panel">
+<p class="eyebrow">PROJECT</p><h2>项目</h2>
+
+<form id="create">
+<label>新建项目<input id="project-name" maxlength="120" placeholder="例如：算电协同调度复盘" required=""/></label>
+<label>工作模式<select id="project-mode"><option value="training">训练 · 支持自动推进草案</option><option value="contest">参赛 · 人工确认关键步骤</option></select></label>
+<div class="actions"><button type="submit">创建项目</button><button class="quiet" id="demo" type="button">载入合成示例</button></div>
+</form>
+</article><section class="panel"><div class="section-head"><div><p class="eyebrow">WORKSPACE OVERVIEW</p><h2>项目进展</h2></div><label class="button secondary file-label">恢复项目备份<input accept=".zip" id="restore-project" type="file"/></label></div><p class="hint">恢复本工作台导出的 ZIP 为新项目，保留原项目；源附件会核对 SHA-256。</p><div class="stats" id="overview"></div><div class="quick-links" id="next-steps"></div></section></div><div class="page-view" data-page="materials" hidden="" id="view-materials"><section class="panel" id="materials">
+<p class="eyebrow">INTAKE</p><h2>题目与数据</h2><div class="grid two"><label class="dropzone" data-drop-kind="problem"><b>↑ 上传题目文件</b><span>PDF / Word / 文本 / 图片 / ZIP</span><input accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp,.zip" id="problem-upload" multiple="" type="file"/></label><label class="dropzone" data-drop-kind="data"><b>↑ 上传数据文件</b><span>CSV / TSV / Excel / JSON / ZIP</span><input accept=".csv,.tsv,.xlsx,.json,.zip" id="upload" multiple="" type="file"/></label></div><progress hidden="" id="upload-progress" max="100" value="0"></progress><p class="hint" id="upload-status"></p>
+<p class="hint">直接拖入文件或批量选择；ZIP 自动展开。上传后可预览、核对字段和补充识别文字。每个文件或 ZIP 最多 40 MB。</p>
+<label>项目备注、题目与团队约束<textarea id="notes" maxlength="30000" placeholder="可直接粘贴题目。逐行写出禁用方法、数据匹配键和各问交付。" rows="6"></textarea></label>
+<div class="actions"><button id="save-notes" type="button">保存备注</button>
+
+</div>
+<div class="stack" id="sources"></div>
+</section><section class="panel"><p class="eyebrow">JOIN AUDIT</p><h2>数据配对检查</h2><p class="hint">检查真实配对键、重复键、空键、交集与连接后行数。只做核查，不自动合并或丢弃样本。</p><form id="join-form"><div class="grid two"><div><label>左表<select id="join-left-source" required=""></select></label><label>工作表<select id="join-left-sheet" required=""></select></label><label>配对键<select id="join-left-key" required=""></select></label></div><div><label>右表<select id="join-right-source" required=""></select></label><label>工作表<select id="join-right-sheet" required=""></select></label><label>配对键<select id="join-right-key" required=""></select></label></div></div><button type="submit">检查配对</button></form><div id="join-result"></div></section></div><div class="page-view" data-page="models" hidden="" id="view-models"><section class="panel"><div class="section-head"><div><p class="eyebrow">AUTO DISCOVERY</p><h2>发现已有连接</h2></div><button id="discover" type="button">重新检测</button></div><p class="hint">自动查找本机 Ollama、LM Studio 与你配置的环境变量。云端密钥需由你提供，网页会员登录不能代替 API。</p><div class="stack" id="discover-results"><p class="hint">正在检测本地服务…</p></div></section><article class="panel">
+<p class="eyebrow">MODEL CONNECTION</p><h2>模型连接</h2>
+<label>服务<select id="provider"></select></label>
+<div hidden="" id="provider-config">
+<label id="protocol-row">协议<select id="protocol"></select></label>
+<label>Base URL<input id="provider-url" placeholder="https://api.example.com/v1" type="url"/></label>
+<div class="grid two">
+<label>模型 ID<input id="model" list="model-list" placeholder="填控制台显示的 ID"/></label>
+<label>API Key<input autocomplete="off" id="key" placeholder="仅保存在当前页面" type="password"/></label>
+</div>
+<datalist id="model-list"></datalist>
+<details class="subcard"><summary>连接参数与模型配置</summary>
+<div class="grid two">
+<label>最大输出 token<input id="max-tokens" max="65536" min="512" type="number" value="8192"/></label>
+<label>单次请求超时（秒）<input id="timeout" max="600" min="15" type="number" value="180"/></label>
+<label>Chat 输出限制字段<select id="limit-field"><option value="max_tokens">max_tokens</option><option value="max_completion_tokens">max_completion_tokens</option><option value="omit">不发送（兼容特殊接口）</option></select></label>
+<label>Claude API 版本<input id="api-version" value="2023-06-01"/></label>
+<label>Claude 工作区（可选）<input id="api-workspace" placeholder="仅在账号要求时填写"/></label>
+<label>已存连接配置<select id="profiles"><option value="">选择配置</option></select></label>
+</div>
+<div class="actions"><button class="quiet" id="save-profile" type="button">保存当前配置</button><button class="quiet" id="delete-profile" type="button">删除选中配置</button></div>
+<p class="hint">配置只记服务、地址、模型与参数，不保存密钥。切换配置后重新填 Key，或使用环境变量。</p>
+</details>
+<p class="hint" id="connection-note"></p>
+</div>
+<div class="actions"><button class="secondary" id="connect" type="button">检查连接</button><button class="quiet" id="models" type="button">读取可用模型</button></div>
+</article><section class="panel"><p class="eyebrow">ROLE ROUTING</p><h2>为不同任务分配模型</h2><p class="hint">先在上方配置模型，再将当前连接分配给角色。未分配的角色沿用当前连接；密钥仅存在当前页面内存，重开页面后用环境变量或重新分配。</p><div class="actions"><select aria-label="分配角色" id="assign-role"><option value="modeler">建模顾问</option><option value="programmer">编程顾问</option><option value="writer">论文顾问</option><option value="reviewer">独立复核</option></select><button id="assign-model" type="button">使用当前连接</button></div><div class="stack" id="role-models"></div></section><section class="panel"><div class="section-head"><h2>工具状态</h2><button class="quiet" id="tools-refresh" type="button">刷新状态</button></div><div class="stack" id="tool-status"></div></section></div><div class="page-view" data-page="modeling" hidden="" id="view-modeling"><section class="panel" id="workflow">
+<div class="section-head"><div><p class="eyebrow">WORKFLOW</p><h2>建模流程</h2></div>
+<button id="auto" type="button">开始 / 继续自动研究</button></div>
+<p class="hint" id="mode-hint"></p>
+<div class="grid two"><label>自动研究的计算方式<select id="auto-compute"><option value="none">先完成方案与写作草稿</option><option value="baseline">运行实验页已配置的回归基线</option><option value="python">生成并隔离执行实验程序（需 Docker）</option></select></label>
+<label>实验程序运行上限（秒）<input id="run-timeout" max="600" min="15" type="number" value="120"/></label></div>
+<label class="check"><input checked="" id="auto-repair" type="checkbox"/>自动研究中程序失败时，允许依据日志修复一次（会额外调用模型）</label>
+
+<div class="stack" id="stages"></div>
+</section><section class="panel" id="assistant">
+<div class="section-head"><div><p class="eyebrow">PROJECT ASSISTANT</p><h2>围绕当前项目持续讨论</h2></div><span class="chip neutral">基于题目、方案与证据</span></div>
+<p class="hint">可讨论方案修改、公式推导、论文表达或实验问题。建议不会自动覆盖已确认的主方案。</p>
+<div class="conversation" id="conversation"></div>
+<form id="chat-form"><label>讨论视角<select id="chat-role"><option value="modeler">建模顾问</option><option value="writer">论文顾问</option><option value="programmer">编程顾问</option><option value="reviewer">独立复核</option></select></label>
+<label>问题<textarea id="chat-message" maxlength="8000" placeholder="例如：检查当前模型的约束是否完整，并给出可运行的边界验证。" required="" rows="3"></textarea></label>
+<button type="submit">发送给项目助手</button></form>
+</section></div><div class="page-view" data-page="experiments" hidden="" id="view-experiments"><section class="panel"><p class="eyebrow">EXPERIMENT CONTRACT</p><h2>要运行什么、输出什么</h2><div class="stack" id="experiment-stages"></div></section><section class="panel" id="programming">
+<div class="section-head"><div><p class="eyebrow">COMPUTE LAB</p><h2>生成程序与隔离计算</h2></div><div class="actions"><button class="quiet" id="runner-status" type="button">检查执行环境</button><button id="generate-code" type="button">生成实验程序</button></div></div>
+<p class="hint" id="runner-message">程序依据当前方案和实验任务生成。可审阅、编辑、下载；执行需要本机 Docker 与专用镜像。</p>
+<div class="stack" id="programs"></div>
+<div class="stack" id="runs"></div>
+</section><section class="panel" id="evidence">
+<p class="eyebrow">EVIDENCE</p><h2>实验与证据</h2>
+<p class="hint">先确认主路线并创建实验任务。结果与当前方案和任务版本绑定，人工核验后才能作为写作证据。</p>
+<div class="grid two">
+<form class="subcard" id="baseline">
+<h3>本机回归基线</h3><p class="hint">在相同留出集比较训练均值与单变量线性回归，生成指标、逐行预测和散点图。</p>
+<label>数据文件<select id="baseline-source" required=""></select></label>
+<label>工作表<select id="baseline-sheet" required=""></select></label>
+<div class="grid two"><label>数值特征<select id="feature" required=""></select></label><label>数值目标<select id="target" required=""></select></label></div>
+<label>留出方式<select id="split"><option value="ordered">按原顺序，末 20% 留出</option><option value="random">随机留出，种子 42</option></select></label>
+<p class="hint" id="auto-baseline-label">自动流程需要运行此基线时，在建模工作室选择对应计算方式。</p><button type="submit">运行基线</button>
+</form>
+<div id="advanced-result-form"><form class="subcard" id="evidence-form">
+<h3>登记团队实验</h3><p class="hint">导入团队已实际运行的结果或图表。</p>
+<label>对应题问和实验任务<select id="result-task" required></select></label>
+<label>结果文件<input accept=".txt,.md,.csv,.tsv,.xlsx,.json,.pdf,.png,.jpg,.jpeg,.svg,.zip" id="result-file" required="" type="file"/></label>
+<label>摘要<textarea id="result-summary" placeholder="这个结果支撑哪条结论？" required="" rows="3"></textarea></label>
+<label>文件内定位<input id="result-location" placeholder="例如：metrics.csv，行 3–6，MAE 列" required=""/></label>
+<button type="submit">登记证据</button>
+</form></div>
+</div>
+<div id="advanced-results"><div class="stack" id="results"></div></div>
+</section></div><div class="page-view" data-page="paper" hidden="" id="view-paper"><section class="panel"><div class="section-head"><div><p class="eyebrow">WRITING DESK</p><h2>让方法、结果与题目形成论证</h2></div><a class="button secondary" id="word-download" hidden>导出 Word 草稿 ↓</a><a class="button secondary" id="handoff-download">导出团队交接单 ↓</a></div><p class="hint">可按题问起草小节。结果和检验引用已核验的文件位置，缺少证据时保留待补项。</p><section class="subcard" id="paper-compose">
+  <h3>按小节写作</h3>
+  <form id="paper-compose-form">
+    <div class="grid two">
+      <label>题问<select id="paper-question" required></select></label>
+      <label>论文小节<select id="paper-section" required></select></label>
+    </div>
+    <p class="hint" id="paper-compose-hint"></p>
+    <button type="submit" id="paper-compose-submit">起草本节</button>
+  </form>
+  <div class="stack" id="paper-section-draft" aria-live="polite"></div>
+</section>
+<div class="stack" id="paper-stages"></div></section><section class="panel"><h2>图表表达建议</h2><div class="grid two" id="figure-advice"></div></section></div><div class="page-view" data-page="knowledge" hidden="" id="view-knowledge"><section class="panel"><p class="eyebrow">PROJECT KNOWLEDGE</p><h2>检索项目资料</h2><p class="hint">检索已上传文字的相关片段与内置方法卡。结果显示来源与页码；这是本地关键词检索，不是联网搜索或文献真伪认证。</p><form class="search-line" id="knowledge-search"><input id="search-query" maxlength="1000" placeholder="例如：多目标调度 约束可行性" required=""/><button type="submit">检索</button><label class="button secondary file-label">上传参考资料<input accept=".pdf,.docx,.md,.txt,.zip" id="reference-upload" multiple="" type="file"/></label></form><div class="stack" id="search-results"></div></section><section class="panel"><h2>方法与验证卡片</h2><div class="grid two" id="method-cards"></div></section><section class="panel"><h2>参考文献登记</h2><form id="reference-form"><div class="grid two"><label>准确题名<input id="ref-title" maxlength="500" required=""/></label><label>原文 / DOI 链接<input id="ref-url" required="" type="url"/></label></div><label>使用位置与支持的内容<textarea id="ref-note" placeholder="例如：问题二的模型假设依据；记录页码或章节" rows="2"></textarea></label><label class="check"><input id="ref-verified" type="checkbox"/>我已核对原文、题名与使用位置</label><button type="submit">登记文献</button></form><div class="stack" id="reference-list"></div></section></div><div class="page-view" data-page="review" hidden="" id="view-review"><section class="panel"><div class="section-head"><div><p class="eyebrow">QUALITY GATES</p><h2>检查题问、模型与证据的完整性</h2></div><button id="run-checks" type="button">重新检查</button></div><p class="hint">流程检查发现缺口；独立复核模型检查推理。两者都不能替代团队核验，也不预测获奖等级。</p><div class="stats" id="check-stats"></div><div class="stack" id="check-results"></div></section><section class="panel"><h2>独立复核意见</h2><div class="stack" id="review-stages"></div></section></div><div class="page-view" data-page="settings" hidden="" id="view-settings"><section class="panel" id="usage">
+<p class="eyebrow">AUDIT LOG</p><h2>AI 使用记录</h2>
+<p class="hint">工作台自动记录生成环节。队员可以补录在其他工具中发生的使用情况，导出前统一审阅。</p>
+<details class="subcard"><summary>补录外部工具</summary>
+<form id="log-form">
+<div class="grid two"><label>工具<input name="tool" required=""/></label><label>版本或型号<input name="model" required=""/></label>
+<label>使用环节<input name="stage" required=""/></label><label>采纳状态<input name="status" required=""/></label></div>
+<label>主要提示方式<textarea name="prompt_excerpt" required="" rows="2"></textarea></label>
+<label>修改与核验情况<textarea name="review_note" required="" rows="2"></textarea></label>
+<button type="submit">保存记录</button>
+</form>
+</details>
+<div class="stack" id="logs"></div>
+</section></div></div>
+<footer class="page-foot">MODELING AGENT <span>·</span> 建模、实验与写作</footer>
+</main>
+<dialog id="dialog">
+<form id="dialog-form">
+<h2 id="dialog-title"></h2><p class="hint" id="dialog-hint"></p>
+<div id="dialog-fields"></div>
+<div class="actions"><button type="submit">保存</button><button class="quiet" id="dialog-close" type="button">取消</button></div>
+</form>
+</dialog>
+<dialog id="preview-dialog"><div class="section-head"><h2 id="preview-title">文件预览</h2><button class="quiet" id="preview-close" type="button">关闭</button></div><div id="preview-content"></div></dialog></body>
+</html>

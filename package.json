@@ -1,0 +1,1 @@
+{"name":"modeling-agent-workbench","private":true,"version":"0.12.0","scripts":{"dev":"python -m modeling_agent.server --port ${PORT:-3000} --preview --data /tmp/modeling-agent-v012-preview"}}
